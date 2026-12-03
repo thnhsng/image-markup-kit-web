@@ -456,17 +456,23 @@ export const MarkupEditor = forwardRef<MarkupEditorHandle, MarkupEditorProps>(fu
     };
   }, [controller, session]);
 
+  /** Stores the editor's size (it lays out the toolbar and fits the pop-ups), and returns its rect. */
+  const measureRoot = useCallback((element: HTMLElement): DOMRect => {
+    const rect = element.getBoundingClientRect();
+    setRootSize((current) =>
+      current.width === rect.width && current.height === rect.height
+        ? current
+        : { width: rect.width, height: rect.height },
+    );
+    return rect;
+  }, []);
+
   // Wide editors get the toolbar on top, narrow ones at the bottom.
   useEffect(() => {
     const element = root.current;
     if (!element || typeof ResizeObserver !== 'function') return undefined;
     const observer = new ResizeObserver(() => {
-      const rect = element.getBoundingClientRect();
-      setRootSize((current) =>
-        current.width === rect.width && current.height === rect.height
-          ? current
-          : { width: rect.width, height: rect.height },
-      );
+      const rect = measureRoot(element);
       // An open menu follows its button, and closes when the toolbar moves to the other edge.
       const above = rect.width > 0 && rect.width < WIDE_LAYOUT;
       setMenu((current) => {
@@ -481,7 +487,7 @@ export const MarkupEditor = forwardRef<MarkupEditorHandle, MarkupEditorProps>(fu
     });
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [measureRoot]);
 
   // On phones, keep the box being edited above the on-screen keyboard.
   useEffect(() => {
@@ -694,6 +700,8 @@ export const MarkupEditor = forwardRef<MarkupEditorHandle, MarkupEditorProps>(fu
     const element = root.current;
     if (!element || !controller) return;
     controller.dismissPanel();
+    // The size too, in case the menu opens before the first ResizeObserver notification (slow machines).
+    measureRoot(element);
     setMenu(menu?.kind === kind ? null : { kind, anchor: anchorFor(button, element, !wide), button });
   };
   const togglePanel = (kind: PanelKind) => {

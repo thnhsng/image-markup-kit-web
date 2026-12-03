@@ -157,6 +157,28 @@ describe('MarkupEditor in a browser', () => {
     expect(element.querySelector('.imk-sheet')).not.toBeNull();
   });
 
+  it('fits a menu opened before the editor size is observed', async () => {
+    // Slow machines can deliver the first ResizeObserver notification after the first click.
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe(): void {}
+        unobserve(): void {}
+        disconnect(): void {}
+      },
+    );
+    try {
+      const photos = await Promise.all([landscape(1200, 900), landscape(1200, 900)]);
+      const { element } = await mount({ images: photos }, 1000, 520);
+      await act(async () => element.querySelector<HTMLElement>('[data-testid="toolbar.shapes"]')!.click());
+      const menu = element.querySelector<HTMLElement>('[data-testid="menu.shapes"]')!;
+      const editor = element.querySelector<HTMLElement>('.imk-root')!;
+      expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(editor.getBoundingClientRect().bottom - 7.5);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   // Short editors (e.g. inside a modal) once cut off the end of long menus and popovers.
   const sizes: readonly (readonly [number, number])[] = [
     [1000, 420],
