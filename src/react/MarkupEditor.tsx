@@ -389,7 +389,12 @@ export const MarkupEditor = forwardRef<MarkupEditorHandle, MarkupEditorProps>(fu
   const reported = useRef<MarkupEditorState | null>(null);
 
   const [rootSize, setRootSize] = useState<RootSize>({ width: 0, height: 0 });
-  const [menu, setMenu] = useState<{ readonly kind: ToolbarMenuKind; readonly anchor: Anchor } | null>(null);
+  const [menu, setMenu] = useState<{
+    readonly kind: ToolbarMenuKind;
+    readonly anchor: Anchor;
+    /** The menu's toolbar button, to measure the anchor again when the editor resizes. */
+    readonly button: HTMLElement;
+  } | null>(null);
   const [discardOpen, setDiscardOpen] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
   const [fontEpoch, setFontEpoch] = useState(0);
@@ -462,6 +467,17 @@ export const MarkupEditor = forwardRef<MarkupEditorHandle, MarkupEditorProps>(fu
           ? current
           : { width: rect.width, height: rect.height },
       );
+      // An open menu follows its button, and closes when the toolbar moves to the other edge.
+      const above = rect.width > 0 && rect.width < WIDE_LAYOUT;
+      setMenu((current) => {
+        if (!current) return current;
+        if (current.anchor.above !== above || !current.button.isConnected) return null;
+        const anchor = anchorFor(current.button, element, above);
+        const old = current.anchor;
+        const moved =
+          anchor.x !== old.x || anchor.y !== old.y || anchor.width !== old.width || anchor.height !== old.height;
+        return moved ? { ...current, anchor } : current;
+      });
     });
     observer.observe(element);
     return () => observer.disconnect();
@@ -678,7 +694,7 @@ export const MarkupEditor = forwardRef<MarkupEditorHandle, MarkupEditorProps>(fu
     const element = root.current;
     if (!element || !controller) return;
     controller.dismissPanel();
-    setMenu(menu?.kind === kind ? null : { kind, anchor: anchorFor(button, element, !wide) });
+    setMenu(menu?.kind === kind ? null : { kind, anchor: anchorFor(button, element, !wide), button });
   };
   const togglePanel = (kind: PanelKind) => {
     if (!controller) return;

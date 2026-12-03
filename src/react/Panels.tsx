@@ -14,6 +14,8 @@ import type { MarkupStrings } from './strings';
 // button; narrow ones as a sheet at the bottom.
 
 const PANEL_WIDTH = 320;
+/** The popover's `max-height` cap in `.imk-panel`. */
+const PANEL_MAX_HEIGHT = 560;
 const CORNER_SHAPES: readonly ShapeKind[] = ['rectangle', 'roundedRectangle', 'highlightBox', 'speechBubble'];
 const DASHES: readonly DashStyle[] = ['solid', 'dashed', 'dotted'];
 const HEADS: readonly (readonly [ArrowHead, ArrowHead, IconName])[] = [
@@ -474,6 +476,8 @@ export function PanelHost({
     const position = popupPosition(anchor, PANEL_WIDTH, size);
     panel.style.left = `${position.left}px`;
     panel.style.top = position.top !== undefined ? `${position.top}px` : '';
+    panel.style.maxHeight =
+      position.maxHeight !== undefined ? `${Math.min(PANEL_MAX_HEIGHT, position.maxHeight)}px` : '';
   }, [kind, sheet, root.width, root.height]);
   const title = strings[TITLES[kind]] as string;
   const onKeyDown = (event: KeyboardEvent) => {

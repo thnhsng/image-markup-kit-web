@@ -156,4 +156,51 @@ describe('MarkupEditor in a browser', () => {
     await page.screenshot({ path: '../../.cache/screenshots/editor-board-narrow.png', element });
     expect(element.querySelector('.imk-sheet')).not.toBeNull();
   });
+
+  // Short editors (e.g. inside a modal) once cut off the end of long menus and popovers.
+  const sizes: readonly (readonly [number, number])[] = [
+    [1000, 420],
+    [1000, 520],
+    [1250, 600],
+    [600, 420],
+    [390, 640],
+  ];
+  for (const [width, height] of sizes) {
+    it(`keeps every menu and panel reachable in a ${width}×${height} editor`, async () => {
+      const photos = await Promise.all([landscape(1200, 900), landscape(1200, 900)]);
+      const { ref, element } = await mount({ images: photos }, width, height);
+      const editor = element.querySelector<HTMLElement>('.imk-root')!;
+      const inside = (inner: Element, label: string) => {
+        const a = inner.getBoundingClientRect();
+        const b = editor.getBoundingClientRect();
+        expect(a.top, `${label} top`).toBeGreaterThanOrEqual(b.top - 0.5);
+        expect(a.bottom, `${label} bottom`).toBeLessThanOrEqual(b.bottom + 0.5);
+        expect(a.left, `${label} left`).toBeGreaterThanOrEqual(b.left - 0.5);
+        expect(a.right, `${label} right`).toBeLessThanOrEqual(b.right + 0.5);
+      };
+      // Scrolled to either end, the pop-up and its first and last rows are inside the editor.
+      const check = (popup: HTMLElement, rows: string, label: string) => {
+        inside(popup, label);
+        const items = popup.querySelectorAll(rows);
+        expect(items.length, `${label} rows`).toBeGreaterThan(0);
+        popup.scrollTop = 0;
+        inside(items[0]!, `${label} first row`);
+        popup.scrollTop = popup.scrollHeight;
+        inside(items[items.length - 1]!, `${label} last row`);
+      };
+
+      for (const kind of ['shapes', 'arrange'] as const) {
+        await act(async () => element.querySelector<HTMLElement>(`[data-testid="toolbar.${kind}"]`)!.click());
+        const menu = element.querySelector<HTMLElement>(`[data-testid="menu.${kind}"]`)!;
+        check(menu, '.imk-menu-item', `menu.${kind}`);
+        await act(async () => menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+        expect(element.querySelector(`[data-testid="menu.${kind}"]`)).toBeNull();
+      }
+      for (const kind of ['textStyle', 'shapeStyle', 'borderColor', 'fillColor'] as const) {
+        await act(async () => ref.current?.debug.presentPanel(kind));
+        const panel = element.querySelector<HTMLElement>(`[data-testid="panel.${kind}"]`)!;
+        check(panel, '.imk-panel-header, .imk-row, .imk-custom-color', `panel.${kind}`);
+      }
+    });
+  }
 });

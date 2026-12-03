@@ -42,14 +42,21 @@ export interface RootSize {
   readonly height: number;
 }
 
-/** Position of a pop-up of `width` next to its anchor, kept inside the editor root. */
+/**
+ * Position of a pop-up of `width` next to its anchor, kept inside the editor root: `maxHeight` is the room left on
+ * its side of the button, so a long pop-up scrolls instead of running past the root (which clips it). No `maxHeight`
+ * before the root is measured.
+ */
 export function popupPosition(
   anchor: Anchor,
   width: number,
   root: RootSize,
-): { left: number; top?: number; bottom?: number } {
+): { left: number; top?: number; bottom?: number; maxHeight?: number } {
   const left = Math.min(Math.max(anchor.x + anchor.width / 2 - width / 2, 8), Math.max(root.width - width - 8, 8));
-  return anchor.above ? { left, bottom: root.height - anchor.y + 6 } : { left, top: anchor.y + anchor.height + 6 };
+  const room = (space: number) => (root.height > 0 ? { maxHeight: Math.max(space - 8, 0) } : {});
+  if (anchor.above) return { left, bottom: root.height - anchor.y + 6, ...room(anchor.y - 6) };
+  const top = anchor.y + anchor.height + 6;
+  return { left, top, ...room(root.height - top) };
 }
 
 export function Menu({

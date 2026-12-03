@@ -243,7 +243,7 @@ export const STYLESHEET = `
   padding: 16px; background: rgba(0, 0, 0, 0.2);
 }
 .imk-dialog {
-  width: 270px; max-width: 100%; overflow: hidden; border-radius: 14px; background: var(--imk-surface);
+  width: 270px; max-width: 100%; max-height: 100%; overflow-x: hidden; overflow-y: auto; border-radius: 14px; background: var(--imk-surface);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25); text-align: center;
 }
 .imk-dialog-body { padding: 18px 16px; }

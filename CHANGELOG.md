@@ -7,6 +7,14 @@ matches it.
 
 ## [Unreleased]
 
+### Fixed
+
+- In short editors (e.g. inside a modal), toolbar menus and style popovers no longer run past the editor's edge,
+  where the end of the shapes menu (Highlight Box) and the text colours of Text Style could not be scrolled into
+  view. A menu or popover now fits the room on its side of its button and scrolls inside it, also for menus that open
+  above the bottom toolbar of narrow editors. An open menu follows its button when the editor resizes, and the
+  discard dialog scrolls in very short editors.
+
 ## [0.2.0] - 2026-11-26
 
 ### Added
