@@ -7,6 +7,8 @@ matches it.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-03
+
 ### Fixed
 
 - In short editors (e.g. inside a modal), toolbar menus and style popovers no longer run past the editor's edge,
@@ -69,7 +71,8 @@ The first release: the web counterpart of ImageMarkupKit 0.2.0 for Swift.
   and `maxBytes` with fallback qualities.
 - Photo import with EXIF orientation, HEIC kept byte for byte, and on-screen copies sized for the screen.
 
-[Unreleased]: https://github.com/thnhsng/image-markup-kit-web/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/thnhsng/image-markup-kit-web/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/thnhsng/image-markup-kit-web/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/thnhsng/image-markup-kit-web/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/thnhsng/image-markup-kit-web/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/thnhsng/image-markup-kit-web/releases/tag/v0.1.0
